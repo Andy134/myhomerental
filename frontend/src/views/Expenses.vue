@@ -156,13 +156,18 @@ function formatDate(d) {
 
 const totalAmount = computed(() => expenses.value.reduce((s, e) => s + (e.amount || 0), 0))
 
+function dateSortValue(date) {
+  if (typeof date !== 'string' || !/^\d{8}$/.test(date)) return 0
+  return Number(`${date.substring(4, 8)}${date.substring(2, 4)}${date.substring(0, 2)}`)
+}
+
 const sortedExpenses = computed(() => {
   const [field, direction] = sortOption.value.split('-')
   const multiplier = direction === 'asc' ? 1 : -1
 
   return [...expenses.value].sort((a, b) => {
-    const aValue = field === 'date' ? Number(a.date) || 0 : Number(a.amount) || 0
-    const bValue = field === 'date' ? Number(b.date) || 0 : Number(b.amount) || 0
+    const aValue = field === 'date' ? dateSortValue(a.date) : Number(a.amount) || 0
+    const bValue = field === 'date' ? dateSortValue(b.date) : Number(b.amount) || 0
     return (aValue - bValue) * multiplier
   })
 })
